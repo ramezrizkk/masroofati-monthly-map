@@ -5,7 +5,8 @@ import {
   CalendarDays,
   CarFront,
   Check,
-  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
   Clapperboard,
   Coffee,
   Ellipsis,
@@ -197,6 +198,12 @@ export function ExpenseTrackerDashboard() {
     }
   };
 
+  const changeSelectedMonth = (offset: number) => {
+    const [yearText, monthText] = selectedMonth.split("-");
+    if (!yearText || !monthText) return;
+    setSelectedMonth(getMonthKey(new Date(Number(yearText), Number(monthText) - 1 + offset, 1)));
+  };
+
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const validation = validateExpenseForm(form);
@@ -240,15 +247,28 @@ export function ExpenseTrackerDashboard() {
           </div>
 
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-            <div className="relative min-w-0">
-              <CalendarDays className="pointer-events-none absolute start-3 top-1/2 z-10 -translate-y-1/2 text-muted-foreground" size={17} aria-hidden="true" />
-              <Input
-                aria-label="اختر الشهر"
-                className="month-picker h-11 w-full rounded-lg border-border bg-card ps-10 pe-3 text-sm sm:w-52"
-                type="month"
-                value={selectedMonth}
-                onChange={(event) => setSelectedMonth(event.target.value)}
-              />
+            <div className="flex items-center justify-between gap-2 rounded-lg border border-border bg-card p-1 sm:min-w-56">
+              <Button
+                variant="ghost"
+                size="icon"
+                className="size-9 shrink-0 rounded-md text-muted-foreground"
+                aria-label="الشهر السابق"
+                title="الشهر السابق"
+                onClick={() => changeSelectedMonth(-1)}
+              >
+                <ChevronRight size={17} />
+              </Button>
+              <span className="min-w-32 text-center text-sm font-medium" aria-live="polite">{formatMonthLabel(selectedMonth)}</span>
+              <Button
+                variant="ghost"
+                size="icon"
+                className="size-9 shrink-0 rounded-md text-muted-foreground"
+                aria-label="الشهر التالي"
+                title="الشهر التالي"
+                onClick={() => changeSelectedMonth(1)}
+              >
+                <ChevronLeft size={17} />
+              </Button>
             </div>
             {selectedMonth !== currentMonth && (
               <Button variant="outline" className="h-11 rounded-lg border-border" onClick={() => setSelectedMonth(currentMonth)}>
@@ -329,9 +349,12 @@ export function ExpenseTrackerDashboard() {
                         nameKey="label"
                         cx="50%"
                         cy="50%"
+                        startAngle={90}
+                        endAngle={-270}
                         innerRadius={69}
                         outerRadius={96}
                         paddingAngle={3}
+                        isAnimationActive={false}
                         stroke="none"
                       >
                         {chartData.map((item) => (
@@ -471,7 +494,6 @@ export function ExpenseTrackerDashboard() {
               <Select value={form.category} onValueChange={(value) => updateForm("category", value)}>
                 <SelectTrigger id="expense-category" className="form-control rounded-lg text-sm">
                   <SelectValue placeholder="اختر الفئة" />
-                  <ChevronDown className="ms-auto size-4 text-muted-foreground" aria-hidden="true" />
                 </SelectTrigger>
                 <SelectContent dir="rtl">
                   {EXPENSE_CATEGORIES.map((category) => {

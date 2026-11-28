@@ -266,12 +266,6 @@
   opacity: 1;
 }
 
-.month-picker {
-  min-width: 168px;
-  color-scheme: dark;
-  direction: rtl;
-}
-
 .form-control {
   height: 44px;
   border-color: var(--border);
